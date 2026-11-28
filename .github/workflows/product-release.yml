@@ -1,0 +1,41 @@
+name: Product release
+
+# Run by hand from the Actions tab, whenever main is ready to ship. Any number
+# of package releases can have happened since the previous product release.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Print the release notes without creating the release
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Product release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the `release-*` tag and GitHub release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the release notes read the git log and earlier tags
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Create dated GitHub release
+        run: node scripts/create-github-release.mjs ${{ inputs.dry-run && '--dry-run' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}

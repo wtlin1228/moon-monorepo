@@ -1,0 +1,48 @@
+name: Package release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Package release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the version commit, tags and GitHub releases
+      pull-requests: write # open and update the "ci: version packages" PR
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6 # version comes from "packageManager"
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      # Changesets waiting on main -> open or update the "ci: version packages" PR.
+      # None left (that PR was just merged) -> tag every bumped package and
+      # create a `<name>@<version>` GitHub release for each.
+      - name: Open version PR or tag packages
+        uses: changesets/action@v2
+        with:
+          version-script: pnpm changeset version
+          publish-script: pnpm changeset publish
+          pr-title: 'ci: version packages'
+          commit-message: 'ci: version packages'
