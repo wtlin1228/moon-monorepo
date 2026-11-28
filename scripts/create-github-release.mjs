@@ -6,8 +6,8 @@
 //
 //   Changes  - commit subjects since the previous product release, grouped by
 //              conventional-commit type. This comes from git, not changesets.
-//   Packages - every package whose version changed since the previous product
-//              release, at its current version.
+//   Packages - every package at its current version, grouped into apps and
+//              libs.
 //
 // Run it from the repo root. Pass --dry-run to print the release instead of
 // creating it.
@@ -40,17 +40,21 @@ function fail(message) {
 
 // --- Packages ---------------------------------------------------------------
 
-// With no previous product release, every package counts as changed.
-function changedPackages(previous) {
-  const changed = [];
-  for (const file of globSync('packages/*/*/package.json')) {
-    const { name, version } = JSON.parse(readFileSync(file, 'utf8'));
-    const before = previous && tryRun('git', ['show', `${previous}:${file}`]);
-    if (!before || JSON.parse(before).version !== version) {
-      changed.push(`${name}@${version}`);
-    }
-  }
-  return changed.sort();
+// Every package at its current version, grouped by the folder it lives in
+// (`packages/apps`, `packages/libs`).
+const GROUPS = [
+  ['apps', 'Apps'],
+  ['libs', 'Libs'],
+];
+
+function packageList() {
+  return GROUPS.map(([dir, label]) => {
+    const lines = globSync(`packages/${dir}/*/package.json`)
+      .map((file) => JSON.parse(readFileSync(file, 'utf8')))
+      .map(({ name, version }) => `- ${name}@${version}`)
+      .sort();
+    return `### ${label}\n\n${lines.join('\n')}`;
+  }).join('\n\n');
 }
 
 // --- Changes ----------------------------------------------------------------
@@ -133,7 +137,6 @@ if (previous && run('git', ['rev-list', '--count', `${previous}..HEAD`]) === '0'
   fail(`Nothing has been merged since ${previous}.`);
 }
 
-const packages = changedPackages(previous);
 const now = new Date().toISOString(); // UTC, e.g. 2026-11-28T04:55:12.345Z
 const date = now.slice(0, 10);
 const time = now.slice(11, 16);
@@ -145,7 +148,7 @@ ${changes(previous)}
 
 ## Packages
 
-${packages.map((p) => `- ${p}`).join('\n') || '- No package versions changed'}
+${packageList()}
 `;
 
 if (dryRun) {
