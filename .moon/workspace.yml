@@ -1,0 +1,12 @@
+$schema: './cache/schemas/workspace.json'
+
+# Every folder under these globs that contains a moon.yml is a project.
+# The project ID is the folder name (kirby, weapon, ...).
+projects:
+  - 'packages/apps/*'
+  - 'packages/libs/*'
+
+vcs:
+  client: 'git'
+  # Used as the base for `--affected` runs; change if your default branch differs.
+  defaultBranch: 'main'

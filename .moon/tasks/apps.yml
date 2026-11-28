@@ -1,0 +1,14 @@
+$schema: '../cache/schemas/tasks.json'
+
+# Tasks in this file are inherited only by projects with `layer: application`.
+inheritedBy:
+  layer: 'application'
+
+tasks:
+  start:
+    command: 'node dist/index.js'
+    deps:
+      - '~:build'
+    options:
+      cache: false
+      runInCI: false

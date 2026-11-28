@@ -1,0 +1,17 @@
+{
+  "name": "moon-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "moon run :build"
+  },
+  "devDependencies": {
+    "@moonrepo/cli": "^2.6.6",
+    "@types/node": "^22.0.0",
+    "typescript": "^7.0.2"
+  }
+}

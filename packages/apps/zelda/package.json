@@ -1,0 +1,11 @@
+{
+  "name": "@repo/zelda",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@repo/movement": "workspace:*",
+    "@repo/princess": "workspace:*",
+    "@repo/weapon": "workspace:*"
+  }
+}
